@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRM Sync Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1020;
+        --bg-elevated: rgba(18, 26, 46, 0.94);
+        --bg-card: rgba(15, 23, 42, 0.88);
+        --bg-card-strong: #131d35;
+        --bg-muted: rgba(148, 163, 184, 0.08);
+        --border: rgba(148, 163, 184, 0.16);
+        --border-strong: rgba(148, 163, 184, 0.28);
+        --text: #e5eefc;
+        --text-soft: #9fb0ce;
+        --text-muted: #7184a6;
+        --accent: #4f8ef7;
+        --accent-soft: rgba(79, 142, 247, 0.16);
+        --success: #34d399;
+        --warning: #fbbf24;
+        --danger: #f87171;
+        --teal: #2dd4bf;
+        --shadow: 0 24px 80px rgba(2, 6, 23, 0.45);
+        --radius-xl: 24px;
+        --radius-lg: 18px;
+        --radius-md: 14px;
+        --radius-sm: 10px;
+        --sidebar-width: 268px;
+      }
+
+      body[data-theme="light"] {
+        color-scheme: light;
+        --bg: #f5f7fb;
+        --bg-elevated: rgba(255, 255, 255, 0.95);
+        --bg-card: rgba(255, 255, 255, 0.96);
+        --bg-card-strong: #eef3fc;
+        --bg-muted: rgba(71, 85, 105, 0.06);
+        --border: rgba(71, 85, 105, 0.14);
+        --border-strong: rgba(71, 85, 105, 0.28);
+        --text: #0f172a;
+        --text-soft: #42526e;
+        --text-muted: #64748b;
+        --accent-soft: rgba(79, 142, 247, 0.12);
+        --shadow: 0 20px 56px rgba(15, 23, 42, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        font-family: "Inter", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(79, 142, 247, 0.18), transparent 28%),
+          radial-gradient(circle at top right, rgba(45, 212, 191, 0.12), transparent 24%),
+          linear-gradient(180deg, rgba(11, 16, 32, 1) 0%, rgba(8, 12, 24, 1) 100%);
+        color: var(--text);
+        transition: background 240ms ease, color 240ms ease;
+      }
+
+      body[data-theme="light"] {
+        background:
+          radial-gradient(circle at top left, rgba(79, 142, 247, 0.16), transparent 28%),
+          radial-gradient(circle at top right, rgba(45, 212, 191, 0.1), transparent 24%),
+          linear-gradient(180deg, #f8fbff 0%, #eef3fb 100%);
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: 0;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 24px;
+        background: rgba(7, 12, 24, 0.78);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      body[data-theme="light"] .topbar {
+        background: rgba(255, 255, 255, 0.84);
+      }
+
+      .topbar-left,
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(79, 142, 247, 1), rgba(45, 212, 191, 0.72));
+        color: #fff;
+        box-shadow: 0 16px 32px rgba(79, 142, 247, 0.28);
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand p {
+        margin: 2px 0 0;
+        color: var(--text-soft);
+        font-size: 0.84rem;
+      }
+
+      .badge-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .badge,
+      .status-pill,
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--bg-muted);
+        color: var(--text-soft);
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+      }
+
+      .badge strong,
+      .status-pill strong {
+        color: var(--text);
+      }
+
+      .status-pill.success,
+      .chip.active-success {
+        color: var(--success);
+        border-color: rgba(52, 211, 153, 0.28);
+        background: rgba(52, 211, 153, 0.12);
+      }
+
+      .status-pill.warning {
+        color: var(--warning);
+        border-color: rgba(251, 191, 36, 0.28);
+        background: rgba(251, 191, 36, 0.12);
+      }
+
+      .status-pill.error {
+        color: var(--danger);
+        border-color: rgba(248, 113, 113, 0.28);
+        background: rgba(248, 113, 113, 0.12);
+      }
+
+      .status-pill.info {
+        color: var(--accent);
+        border-color: rgba(79, 142, 247, 0.28);
+        background: rgba(79, 142, 247, 0.12);
+      }
+
+      .shell-body {
+        display: flex;
+        flex: 1;
+      }
+
+      .sidebar {
+        width: var(--sidebar-width);
+        padding: 22px 16px;
+        border-right: 1px solid var(--border);
+        background: rgba(8, 13, 26, 0.7);
+        backdrop-filter: blur(18px);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        transition: transform 220ms ease;
+      }
+
+      body[data-theme="light"] .sidebar {
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .sidebar-header {
+        padding: 6px 10px 0;
+      }
+
+      .sidebar-header h2 {
+        margin: 0;
+        font-size: 0.9rem;
+      }
+
+      .sidebar-header p {
+        margin: 6px 0 0;
+        font-size: 0.82rem;
+        color: var(--text-soft);
+      }
+
+      .nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .nav-button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 14px;
+        border-radius: 16px;
+        background: transparent;
+        color: var(--text-soft);
+        border: 1px solid transparent;
+        transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+      }
+
+      .nav-button:hover,
+      .nav-button:focus-visible {
+        outline: none;
+        transform: translateX(2px);
+        color: var(--text);
+        background: var(--bg-muted);
+      }
+
+      .nav-button.active {
+        color: #fff;
+        background: linear-gradient(135deg, rgba(79, 142, 247, 0.22), rgba(45, 212, 191, 0.12));
+        border-color: rgba(79, 142, 247, 0.28);
+      }
+
+      body[data-theme="light"] .nav-button.active {
+        color: var(--text);
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: linear-gradient(180deg, rgba(79, 142, 247, 0.14), rgba(15, 23, 42, 0.2));
+      }
+
+      .sidebar-footer h3 {
+        margin: 0 0 8px;
+        font-size: 0.92rem;
+      }
+
+      .sidebar-footer p {
+        margin: 0;
+        font-size: 0.83rem;
+        line-height: 1.55;
+        color: var(--text-soft);
+      }
+
+      .main-content {
+        flex: 1;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+        gap: 16px;
+      }
+
+      .kpi-card,
+      .panel,
+      .flow-step,
+      .summary-card,
+      .drawer-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      }
+
+      .panel {
+        padding: 20px;
+      }
+
+      .kpi-card {
+        padding: 18px 18px 16px;
+      }
+
+      .kpi-label,
+      .panel-subtitle,
+      .helper,
+      .muted {
+        color: var(--text-soft);
+      }
+
+      .kpi-value {
+        margin-top: 12px;
+        font-size: 1.9rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+      }
+
+      .kpi-foot {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--text-muted);
+        font-size: 0.78rem;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .panel-header h2,
+      .panel-header h3,
+      .panel h3,
+      .panel h4 {
+        margin: 0;
+      }
+
+      .panel-header p {
+        margin: 8px 0 0;
+        color: var(--text-soft);
+      }
+
+      .tab-panel {
+        display: none;
+        animation: fadeIn 260ms ease;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .overview-grid,
+      .two-column,
+      .three-column {
+        display: grid;
+        gap: 18px;
+      }
+
+      .overview-grid {
+        grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
+      }
+
+      .two-column {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .three-column {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .control-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .control-card {
+        padding: 16px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: var(--bg-muted);
+      }
+
+      .control-card label {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 0.82rem;
+        color: var(--text-soft);
+      }
+
+      .segmented {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .segmented button,
+      .ghost-button,
+      .primary-button,
+      .secondary-button,
+      .icon-button,
+      .text-button {
+        border-radius: 14px;
+        transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .segmented button {
+        padding: 10px 12px;
+        background: transparent;
+        color: var(--text-soft);
+        border: 1px solid var(--border);
+      }
+
+      .segmented button.active,
+      .chip.active,
+      .filter-chip.active {
+        background: var(--accent-soft);
+        border-color: rgba(79, 142, 247, 0.32);
+        color: var(--text);
+      }
+
+      .ghost-button,
+      .secondary-button,
+      .icon-button {
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        color: var(--text);
+      }
+
+      .primary-button {
+        padding: 12px 16px;
+        background: linear-gradient(135deg, #4f8ef7, #3cc5ff);
+        color: #fff;
+        border: 1px solid transparent;
+        box-shadow: 0 14px 30px rgba(79, 142, 247, 0.24);
+      }
+
+      .secondary-button {
+        background: var(--accent-soft);
+        color: var(--text);
+      }
+
+      .ghost-button:hover,
+      .secondary-button:hover,
+      .primary-button:hover,
+      .icon-button:hover,
+      .segmented button:hover,
+      .text-button:hover {
+        transform: translateY(-1px);
+      }
+
+      .text-button {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+      }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .switch {
+        position: relative;
+        width: 56px;
+        height: 32px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.22);
+        border: 1px solid var(--border);
+        transition: background 180ms ease;
+      }
+
+      .switch::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 4px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 180ms ease;
+        box-shadow: 0 8px 20px rgba(2, 6, 23, 0.2);
+      }
+
+      .switch.active {
+        background: linear-gradient(135deg, rgba(79, 142, 247, 0.8), rgba(45, 212, 191, 0.8));
+      }
+
+      .switch.active::after {
+        transform: translateX(23px);
+      }
+
+      .flow-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+        position: relative;
+      }
+
+      .flow-step {
+        padding: 16px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .flow-step::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 0%, rgba(79, 142, 247, 0.16) 44%, transparent 88%);
+        transform: translateX(-100%);
+        animation: sweep 4s linear infinite;
+      }
+
+      .flow-step:nth-child(2)::before { animation-delay: 0.32s; }
+      .flow-step:nth-child(3)::before { animation-delay: 0.64s; }
+      .flow-step:nth-child(4)::before { animation-delay: 0.96s; }
+      .flow-step:nth-child(5)::before { animation-delay: 1.28s; }
+      .flow-step:nth-child(6)::before { animation-delay: 1.6s; }
+
+      @keyframes sweep {
+        from {
+          transform: translateX(-120%);
+        }
+        to {
+          transform: translateX(120%);
+        }
+      }
+
+      .flow-step small {
+        display: block;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+      }
+
+      .flow-step strong {
+        position: relative;
+        z-index: 1;
+      }
+
+      .stage-link {
+        height: 2px;
+        background: linear-gradient(90deg, rgba(79, 142, 247, 0.4), rgba(45, 212, 191, 0.6));
+        position: relative;
+        margin: 22px -6px 0;
+      }
+
+      .stage-link::after {
+        content: "";
+        position: absolute;
+        right: -2px;
+        top: -3px;
+        border-left: 7px solid rgba(45, 212, 191, 0.8);
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+      }
+
+      .chart-wrap {
+        min-height: 300px;
+      }
+
+      canvas {
+        width: 100% !important;
+        height: 100% !important;
+      }
+
+      .record-selector,
+      .pair-list,
+      .mapping-toolbar,
+      .filter-bar,
+      .settings-grid,
+      .webhook-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .record-pills {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .record-pill,
+      .pair-card {
+        padding: 14px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: var(--bg-muted);
+        transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+      }
+
+      .record-pill.active,
+      .pair-card.active {
+        border-color: rgba(79, 142, 247, 0.34);
+        background: rgba(79, 142, 247, 0.12);
+      }
+
+      .record-pill:hover,
+      .pair-card:hover {
+        transform: translateY(-1px);
+      }
+
+      .table-shell {
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      th {
+        position: sticky;
+        top: 0;
+        background: var(--bg-card-strong);
+        z-index: 1;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-soft);
+      }
+
+      td input,
+      td select,
+      .input,
+      textarea,
+      .settings-grid select {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg-muted);
+        color: var(--text);
+        outline: none;
+        transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+      }
+
+      td input:focus,
+      td select:focus,
+      .input:focus,
+      textarea:focus,
+      .settings-grid select:focus {
+        border-color: rgba(79, 142, 247, 0.42);
+        box-shadow: 0 0 0 4px rgba(79, 142, 247, 0.12);
+      }
+
+      textarea {
+        min-height: 220px;
+        resize: vertical;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 999px;
+        font-size: 0.77rem;
+        font-weight: 700;
+        border: 1px solid transparent;
+      }
+
+      .status-match,
+      .status-success {
+        color: var(--success);
+        background: rgba(52, 211, 153, 0.12);
+        border-color: rgba(52, 211, 153, 0.2);
+      }
+
+      .status-mismatch,
+      .status-warning {
+        color: var(--warning);
+        background: rgba(251, 191, 36, 0.12);
+        border-color: rgba(251, 191, 36, 0.2);
+      }
+
+      .status-missing,
+      .status-error {
+        color: var(--danger);
+        background: rgba(248, 113, 113, 0.12);
+        border-color: rgba(248, 113, 113, 0.2);
+      }
+
+      .status-resolved,
+      .status-retired,
+      .status-retried {
+        color: var(--teal);
+        background: rgba(45, 212, 191, 0.12);
+        border-color: rgba(45, 212, 191, 0.2);
+      }
+
+      .status-skipped {
+        color: var(--text-soft);
+        background: rgba(148, 163, 184, 0.12);
+        border-color: rgba(148, 163, 184, 0.2);
+      }
+
+      .score {
+        font-size: 1.6rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+
+      .pair-layout {
+        display: grid;
+        grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.1fr);
+        gap: 18px;
+      }
+
+      .pair-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .preview-grid,
+      .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .settings-grid .full-span,
+      .webhook-grid .full-span {
+        grid-column: 1 / -1;
+      }
+
+      .preview-grid .preview-field,
+      .parsed-card {
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--bg-muted);
+      }
+
+      .preview-field small,
+      .parsed-card small {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .log-table {
+        max-height: 430px;
+      }
+
+      .log-chart-wrap {
+        min-height: 280px;
+      }
+
+      .webhook-grid {
+        display: grid;
+        grid-template-columns: minmax(380px, 0.95fr) minmax(0, 1.05fr);
+        gap: 18px;
+      }
+
+      .json-output,
+      .dry-run-list {
+        min-height: 220px;
+        padding: 16px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: rgba(2, 6, 23, 0.28);
+        overflow: auto;
+      }
+
+      body[data-theme="light"] .json-output,
+      body[data-theme="light"] .dry-run-list {
+        background: rgba(241, 245, 249, 0.8);
+      }
+
+      pre {
+        margin: 0;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        font-size: 0.82rem;
+        line-height: 1.6;
+        color: var(--text);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .dry-step {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .dry-step:last-child {
+        border-bottom: 0;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.64);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease;
+        z-index: 60;
+      }
+
+      .modal-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 50% auto auto 50%;
+        width: min(680px, calc(100vw - 24px));
+        transform: translate(-50%, -50%) scale(0.96);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 70;
+        transition: transform 180ms ease, opacity 180ms ease;
+      }
+
+      .modal.open {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      .modal-card {
+        padding: 22px;
+        border-radius: 26px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        color: var(--text);
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translateY(12px);
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+        z-index: 80;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.48);
+        z-index: 35;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease;
+      }
+
+      .drawer-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .desktop-only {
+        display: inline-flex;
+      }
+
+      .mobile-only {
+        display: none;
+      }
+
+      @media (max-width: 1200px) {
+        .overview-grid,
+        .pair-layout,
+        .webhook-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .control-grid,
+        .three-column {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .record-pills {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .flow-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .kpi-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 900px) {
+        .mobile-only {
+          display: inline-flex;
+        }
+
+        .desktop-only {
+          display: none;
+        }
+
+        .sidebar {
+          position: fixed;
+          top: 79px;
+          left: 12px;
+          bottom: 12px;
+          z-index: 50;
+          width: min(88vw, 320px);
+          border: 1px solid var(--border);
+          border-radius: 28px;
+          transform: translateX(-115%);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .main-content {
+          padding: 18px;
+        }
+
+        .control-grid,
+        .preview-grid,
+        .settings-grid,
+        .two-column,
+        .three-column,
+        .record-pills,
+        .flow-grid,
+        .kpi-strip {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          padding: 16px 18px;
+        }
+
+        .brand p {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="dark">
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-only" id="menuToggle" aria-label="Open navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="brand">
+            <div class="brand-mark">
+              <i data-lucide="workflow"></i>
+            </div>
+            <div>
+              <h1>CRM Sync Dashboard</h1>
+              <p>Zoho CRM ↔ HubSpot integration simulator</p>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="badge-row desktop-only">
+            <span class="badge"><i data-lucide="shield-check"></i><strong>Portfolio Build</strong></span>
+            <span class="badge" id="modeBadge"><i data-lucide="flask-conical"></i><strong>Demo Mode</strong></span>
+          </div>
+          <button class="ghost-button desktop-only" id="openCredentialModal">
+            <i data-lucide="key-round"></i>
+            Credentials
+          </button>
+          <button class="icon-button" id="themeToggle" aria-label="Toggle theme">
+            <i data-lucide="sun-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="shell-body">
+        <aside class="sidebar" id="sidebar">
+          <div class="sidebar-header">
+            <h2>Control Center</h2>
+            <p>Monitor sync direction, reconciliation behavior, and incident telemetry.</p>
+          </div>
+          <nav class="nav-list" id="navList"></nav>
+          <div class="sidebar-footer">
+            <h3>Architecture Notes</h3>
+            <p>
+              Demo mode runs entirely in-memory. Live mode can be toggled for credential-driven demonstrations without storing secrets.
+            </p>
+          </div>
+        </aside>
+
+        <main class="main-content">
+          <section class="kpi-strip" id="kpiStrip"></section>
+
+          <section class="tab-panel active" id="tab-overview">
+            <div class="overview-grid">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Sync Orchestration</h2>
+                    <p>Switch source-of-truth, pipeline mode, and operational state in real time.</p>
+                  </div>
+                  <span class="status-pill info" id="syncHeartbeat"><i data-lucide="activity"></i>Event loop healthy</span>
+                </div>
+                <div class="control-grid">
+                  <div class="control-card">
+                    <label>Sync Direction</label>
+                    <div class="segmented" id="directionSelector"></div>
+                  </div>
+                  <div class="control-card">
+                    <label>Sync Mode</label>
+                    <div class="segmented" id="modeSelector"></div>
+                  </div>
+                  <div class="control-card">
+                    <div class="toggle-row">
+                      <div>
+                        <label style="margin-bottom: 2px;">Status</label>
+                        <div class="helper" id="activeStateLabel">Active pipeline</div>
+                      </div>
+                      <button class="switch active" id="activeToggle" aria-label="Toggle sync status"></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flow-grid" id="flowGrid"></div>
+              </div>
+
+              <div class="panel chart-wrap">
+                <div class="panel-header">
+                  <div>
+                    <h2>7-Day Sync Trend</h2>
+                    <p>Success versus error volume across the most recent daily windows.</p>
+                  </div>
+                  <span class="status-pill success"><i data-lucide="line-chart"></i>Chart.js</span>
+                </div>
+                <canvas id="overviewChart"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="tab-field-mapping">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Field Mapping Matrix</h2>
+                  <p>Define object-level translations and overwrite policies between HubSpot and Zoho CRM.</p>
+                </div>
+                <div class="mapping-toolbar">
+                  <select class="input" id="mappingObjectFilter" style="min-width: 180px;"></select>
+                  <button class="secondary-button" id="addMappingRow"><i data-lucide="plus"></i>Add Row</button>
+                  <button class="primary-button" id="saveMappings"><i data-lucide="save"></i>Save Mapping</button>
+                </div>
+              </div>
+              <div class="table-shell">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Object</th>
+                      <th>HubSpot Field</th>
+                      <th>Zoho CRM Field</th>
+                      <th>Sync Rule</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mappingTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="tab-record-diff">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Record Diff</h2>
+                  <p>Inspect intentional mismatches and reconcile them with the active mapping rules.</p>
+                </div>
+                <div class="mapping-toolbar">
+                  <button class="secondary-button" id="resolveAllDiffs"><i data-lucide="wand-sparkles"></i>Resolve All</button>
+                  <button class="ghost-button" id="exportDiffCsv"><i data-lucide="download"></i>Export Diff as CSV</button>
+                </div>
+              </div>
+              <div class="record-pills" id="recordPills"></div>
+              <div class="table-shell">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Field</th>
+                      <th>HubSpot Value</th>
+                      <th>Zoho Value</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="diffTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="tab-dedup">
+            <div class="pair-layout">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Deduplication Engine</h2>
+                    <p>Score overlap across incoming CRM entities and define pair-level merge behavior.</p>
+                  </div>
+                  <select class="input" id="dedupKeySelect" style="min-width: 180px;"></select>
+                </div>
+                <div class="pair-stack" id="pairList"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Merge Preview</h2>
+                    <p>HubSpot remains the master record for merge actions in this simulation.</p>
+                  </div>
+                  <span class="score" id="dedupScore">0%</span>
+                </div>
+                <div class="preview-grid" id="mergePreview"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="tab-sync-log">
+            <div class="two-column">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Sync Event Log</h2>
+                    <p>Trace record operations, retry behavior, skipped transactions, and error bursts.</p>
+                  </div>
+                  <div class="mapping-toolbar">
+                    <button class="ghost-button" id="exportLogCsv"><i data-lucide="download"></i>Export CSV</button>
+                    <button class="secondary-button" id="clearLog"><i data-lucide="trash-2"></i>Clear Log</button>
+                  </div>
+                </div>
+                <div class="filter-bar" id="logFilterBar"></div>
+                <div class="table-shell log-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Timestamp</th>
+                        <th>Object</th>
+                        <th>Record ID</th>
+                        <th>Direction</th>
+                        <th>Action</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="logTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel log-chart-wrap">
+                <div class="panel-header">
+                  <div>
+                    <h2>Status Breakdown</h2>
+                    <p>Volume mix across successful, errored, skipped, and retried jobs.</p>
+                  </div>
+                  <span class="status-pill info"><i data-lucide="pie-chart"></i>Donut Chart</span>
+                </div>
+                <canvas id="logChart"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="tab-webhook-simulator">
+            <div class="webhook-grid">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Webhook Simulator</h2>
+                    <p>Paste raw payloads or load a preset to preview parse, mapping, and routing behavior.</p>
+                  </div>
+                  <div class="mapping-toolbar">
+                    <select class="input" id="webhookExampleSelect" style="min-width: 240px;"></select>
+                    <button class="ghost-button" id="loadWebhookExample"><i data-lucide="sparkles"></i>Load Example</button>
+                  </div>
+                </div>
+                <textarea id="webhookInput" spellcheck="false"></textarea>
+                <div class="webhook-actions" style="margin-top: 14px;">
+                  <button class="primary-button" id="parseWebhook"><i data-lucide="braces"></i>Parse</button>
+                  <button class="secondary-button" id="dryRunWebhook"><i data-lucide="play-circle"></i>Dry Run</button>
+                  <button class="ghost-button" id="copyWebhookOutput"><i data-lucide="copy"></i>Copy output as JSON</button>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Parsed Output</h2>
+                    <p>Event metadata, field extraction, and the proposed downstream sync action.</p>
+                  </div>
+                  <span class="status-pill info" id="webhookResultLabel"><i data-lucide="send"></i>Awaiting payload</span>
+                </div>
+                <div class="three-column" id="parsedSummary"></div>
+                <div class="two-column" style="margin-top: 18px;">
+                  <div>
+                    <h3 style="margin: 0 0 12px;">Structured JSON</h3>
+                    <div class="json-output"><pre id="webhookJsonOutput">{}</pre></div>
+                  </div>
+                  <div>
+                    <h3 style="margin: 0 0 12px;">Dry Run Stages</h3>
+                    <div class="dry-run-list" id="dryRunOutput"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="tab-settings">
+            <div class="two-column">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>API Credentials</h2>
+                    <p>For live demonstrations only. Credentials remain in memory and are not persisted.</p>
+                  </div>
+                  <button class="ghost-button" id="settingsOpenCredentialModal"><i data-lucide="panel-top-open"></i>Open Modal</button>
+                </div>
+                <div class="settings-grid">
+                  <div>
+                    <label class="helper">HubSpot API Key</label>
+                    <input class="input" id="hubspotApiKey" type="password" placeholder="pat-na1-example" />
+                  </div>
+                  <div>
+                    <label class="helper">Zoho Client ID</label>
+                    <input class="input" id="zohoClientId" type="password" placeholder="1000.XXXXXXXX" />
+                  </div>
+                  <div>
+                    <label class="helper">Zoho Client Secret</label>
+                    <input class="input" id="zohoClientSecret" type="password" placeholder="Client secret" />
+                  </div>
+                  <div>
+                    <label class="helper">OAuth Token</label>
+                    <input class="input" id="zohoOAuthToken" type="password" placeholder="1000.xxxxx.xxxxx" />
+                  </div>
+                  <div class="full-span toggle-row" style="padding-top: 8px;">
+                    <div>
+                      <strong>Enable Live Mode</strong>
+                      <div class="helper">Use credentials to simulate live API connectivity.</div>
+                    </div>
+                    <button class="switch" id="liveModeToggle" aria-label="Toggle live mode"></button>
+                  </div>
+                </div>
+                <div class="mapping-toolbar" style="margin-top: 16px;">
+                  <button class="primary-button" id="testConnection"><i data-lucide="plug-zap"></i>Test Connection</button>
+                  <span class="status-pill info" id="connectionStatus"><i data-lucide="wifi"></i>Demo credentials inactive</span>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Sync Preferences</h2>
+                    <p>Adjust retry, retention, and polling behavior without writing to storage.</p>
+                  </div>
+                  <span class="status-pill success"><i data-lucide="sliders-horizontal"></i>In-Memory</span>
+                </div>
+                <div class="settings-grid">
+                  <div>
+                    <label class="helper">Sync Interval</label>
+                    <select id="syncInterval">
+                      <option>5 min</option>
+                      <option selected>15 min</option>
+                      <option>30 min</option>
+                      <option>1 hour</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="helper">Retry on Error</label>
+                    <select id="retryOnError">
+                      <option value="true" selected>Yes</option>
+                      <option value="false">No</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="helper">Max Retries</label>
+                    <input class="input" id="maxRetries" type="number" min="0" max="10" value="3" />
+                  </div>
+                  <div>
+                    <label class="helper">Log Retention</label>
+                    <select id="logRetention">
+                      <option>7 days</option>
+                      <option selected>30 days</option>
+                      <option>90 days</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal" id="credentialModal" aria-hidden="true">
+      <div class="modal-card">
+        <div class="panel-header">
+          <div>
+            <h2>Credential Modal</h2>
+            <p>Use this overlay when presenting the live-mode setup during demos.</p>
+          </div>
+          <button class="icon-button" id="closeCredentialModal" aria-label="Close credentials modal">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="settings-grid">
+          <div>
+            <label class="helper">HubSpot API Key</label>
+            <input class="input" id="modalHubspotApiKey" type="password" placeholder="pat-na1-example" />
+          </div>
+          <div>
+            <label class="helper">Zoho Client ID</label>
+            <input class="input" id="modalZohoClientId" type="password" placeholder="1000.XXXXXXXX" />
+          </div>
+          <div>
+            <label class="helper">Zoho Client Secret</label>
+            <input class="input" id="modalZohoClientSecret" type="password" placeholder="Client secret" />
+          </div>
+          <div>
+            <label class="helper">OAuth Token</label>
+            <input class="input" id="modalZohoOAuthToken" type="password" placeholder="1000.xxxxx.xxxxx" />
+          </div>
+        </div>
+        <div class="mapping-toolbar" style="margin-top: 18px;">
+          <button class="primary-button" id="saveModalCredentials"><i data-lucide="save"></i>Apply</button>
+          <button class="ghost-button" id="dismissCredentialModal"><i data-lucide="corner-down-left"></i>Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const appState = {
+        activeTab: "overview",
+        theme: "dark",
+        sidebarOpen: false,
+        modalOpen: false,
+        syncDirection: "Bidirectional",
+        syncMode: "Real-Time",
+        syncActive: true,
+        liveMode: false,
+        mappingFilter: "All",
+        selectedRecordId: "HS-1001",
+        dedupKey: "Email",
+        selectedPairId: "dup-1",
+        logFilter: "All",
+        lastSyncTime: new Date(),
+        savedMappingsAt: new Date(),
+        webhookExampleKey: "hubspotContactCreated",
+        parsedWebhook: null,
+        dryRunResult: [],
+        webhookOutput: {},
+        connectionState: {
+          tone: "info",
+          icon: "wifi",
+          label: "Demo credentials inactive"
+        },
+        settings: {
+          hubspotApiKey: "",
+          zohoClientId: "",
+          zohoClientSecret: "",
+          zohoOAuthToken: "",
+          syncInterval: "15 min",
+          retryOnError: true,
+          maxRetries: 3,
+          logRetention: "30 days"
+        }
+      };
+
+      const navItems = [
+        { id: "overview", label: "Overview", icon: "layout-dashboard" },
+        { id: "field-mapping", label: "Field Mapping", icon: "git-compare-arrows" },
+        { id: "record-diff", label: "Record Diff", icon: "split-square-vertical" },
+        { id: "dedup", label: "Dedup", icon: "combine" },
+        { id: "sync-log", label: "Sync Log", icon: "logs" },
+        { id: "webhook-simulator", label: "Webhook Simulator", icon: "webhook" },
+        { id: "settings", label: "Settings", icon: "settings-2" }
+      ];
+
+      const directionOptions = ["HubSpot → Zoho", "Zoho → HubSpot", "Bidirectional"];
+      const modeOptions = ["Real-Time", "Scheduled"];
+      const objectOptions = ["Contacts", "Deals", "Companies", "Tasks"];
+      const ruleOptions = ["Always Overwrite", "Fill if Empty", "Never Overwrite"];
+      const dedupKeys = ["Email", "Phone", "Full Name", "Custom"];
+      const logFilters = ["All", "Success", "Error", "Skipped"];
+
+      const fieldMappings = [
+        { id: "map-1", object: "Contacts", hubspot: "firstname", zoho: "First_Name", rule: "Always Overwrite" },
+        { id: "map-2", object: "Contacts", hubspot: "lastname", zoho: "Last_Name", rule: "Always Overwrite" },
+        { id: "map-3", object: "Contacts", hubspot: "email", zoho: "Email", rule: "Fill if Empty" },
+        { id: "map-4", object: "Contacts", hubspot: "phone", zoho: "Phone", rule: "Fill if Empty" },
+        { id: "map-5", object: "Contacts", hubspot: "company", zoho: "Account_Name", rule: "Always Overwrite" },
+        { id: "map-6", object: "Contacts", hubspot: "jobtitle", zoho: "Title", rule: "Fill if Empty" },
+        { id: "map-7", object: "Contacts", hubspot: "hs_lead_status", zoho: "Lead_Status", rule: "Always Overwrite" },
+        { id: "map-8", object: "Deals", hubspot: "dealname", zoho: "Deal_Name", rule: "Always Overwrite" },
+        { id: "map-9", object: "Deals", hubspot: "amount", zoho: "Amount", rule: "Always Overwrite" },
+        { id: "map-10", object: "Deals", hubspot: "closedate", zoho: "Closing_Date", rule: "Always Overwrite" },
+        { id: "map-11", object: "Companies", hubspot: "name", zoho: "Account_Name", rule: "Always Overwrite" },
+        { id: "map-12", object: "Tasks", hubspot: "hs_task_body", zoho: "Subject", rule: "Fill if Empty" }
+      ];
+
+      const contacts = [
+        {
+          id: "HS-1001",
+          name: "Ava Thompson",
+          hubspot: { firstname: "Ava", lastname: "Thompson", email: "ava.thompson@nexora.io", phone: "+1 415 555 0101", company: "Nexora Labs", jobtitle: "RevOps Lead", hs_lead_status: "Qualified" },
+          zoho: { firstname: "Ava", lastname: "Thompson", email: "ava@nexora.io", phone: "+1 415 555 0101", company: "Nexora Labs", jobtitle: "", hs_lead_status: "Attempted to Contact" },
+          resolvedFields: []
+        },
+        {
+          id: "HS-1002",
+          name: "Marcus Chen",
+          hubspot: { firstname: "Marcus", lastname: "Chen", email: "marcus.chen@northstar.com", phone: "+1 212 555 0132", company: "Northstar Systems", jobtitle: "Solutions Engineer", hs_lead_status: "Open Deal" },
+          zoho: { firstname: "Mark", lastname: "Chen", email: "marcus.chen@northstar.com", phone: "", company: "Northstar", jobtitle: "Solutions Architect", hs_lead_status: "Open Deal" },
+          resolvedFields: []
+        },
+        {
+          id: "HS-1003",
+          name: "Priya Shah",
+          hubspot: { firstname: "Priya", lastname: "Shah", email: "priya.shah@orion.co", phone: "+91 98765 43210", company: "Orion Consulting", jobtitle: "Automation Lead", hs_lead_status: "Customer" },
+          zoho: { firstname: "Priya", lastname: "Shah", email: "", phone: "+91 98765 43210", company: "Orion Consulting Pvt Ltd", jobtitle: "Automation Lead", hs_lead_status: "Qualified" },
+          resolvedFields: []
+        },
+        {
+          id: "HS-1004",
+          name: "Daniel Rivera",
+          hubspot: { firstname: "Daniel", lastname: "Rivera", email: "daniel.rivera@solis.ai", phone: "+1 646 555 0199", company: "Solis AI", jobtitle: "Director IT", hs_lead_status: "Negotiation" },
+          zoho: { firstname: "Daniel", lastname: "Rivera", email: "daniel.r@solis.ai", phone: "+1 646 555 0100", company: "Solis AI", jobtitle: "", hs_lead_status: "Negotiation" },
+          resolvedFields: []
+        },
+        {
+          id: "HS-1005",
+          name: "Elena Petrova",
+          hubspot: { firstname: "Elena", lastname: "Petrova", email: "elena.petrova@lumina.dev", phone: "+44 20 7946 0111", company: "Lumina Dev", jobtitle: "CTO", hs_lead_status: "Subscriber" },
+          zoho: { firstname: "", lastname: "Petrova", email: "e.petrova@lumina.dev", phone: "+44 20 7946 0111", company: "Lumina", jobtitle: "Chief Technology Officer", hs_lead_status: "Subscriber" },
+          resolvedFields: []
+        },
+        {
+          id: "HS-1006",
+          name: "Fatima Noor",
+          hubspot: { firstname: "Fatima", lastname: "Noor", email: "fatima.noor@halcyon.io", phone: "+971 50 555 3321", company: "Halcyon Ventures", jobtitle: "Ops Analyst", hs_lead_status: "Lead" },
+          zoho: { firstname: "Fatima", lastname: "Noor", email: "fatima.noor@halcyon.io", phone: "", company: "Halcyon Ventures", jobtitle: "", hs_lead_status: "Lead" },
+          resolvedFields: []
+        },
+        {
+          id: "HS-1007",
+          name: "Jonas Muller",
+          hubspot: { firstname: "Jonas", lastname: "Muller", email: "jonas.muller@atlas.eu", phone: "+49 30 555 7712", company: "Atlas Energy", jobtitle: "Data Platform Manager", hs_lead_status: "Appointment Scheduled" },
+          zoho: { firstname: "Jonas", lastname: "Mueller", email: "jonas.muller@atlas.eu", phone: "+49 30 555 7712", company: "Atlas Energy GmbH", jobtitle: "Data Platform Manager", hs_lead_status: "Appointment Scheduled" },
+          resolvedFields: []
+        },
+        {
+          id: "HS-1008",
+          name: "Sara Ahmed",
+          hubspot: { firstname: "Sara", lastname: "Ahmed", email: "sara.ahmed@bluepeak.ai", phone: "+20 100 555 0981", company: "Bluepeak AI", jobtitle: "Program Manager", hs_lead_status: "Qualified" },
+          zoho: { firstname: "Sara", lastname: "Ahmed", email: "", phone: "", company: "Bluepeak AI", jobtitle: "Program Manager", hs_lead_status: "Qualified" },
+          resolvedFields: []
+        },
+        {
+          id: "HS-1009",
+          name: "Nolan Brooks",
+          hubspot: { firstname: "Nolan", lastname: "Brooks", email: "nolan.brooks@axislogix.com", phone: "+1 408 555 0176", company: "Axis Logix", jobtitle: "Sr. Consultant", hs_lead_status: "Connected" },
+          zoho: { firstname: "Nolan", lastname: "Brooks", email: "nolan@axislogix.com", phone: "+1 408 555 0176", company: "Axis Logix Inc.", jobtitle: "", hs_lead_status: "Connected" },
+          resolvedFields: []
+        },
+        {
+          id: "HS-1010",
+          name: "Mina Park",
+          hubspot: { firstname: "Mina", lastname: "Park", email: "mina.park@zenflow.kr", phone: "+82 10 5555 8100", company: "Zenflow", jobtitle: "Customer Ops Lead", hs_lead_status: "Evangelist" },
+          zoho: { firstname: "Mina", lastname: "Park", email: "mina.park@zenflow.kr", phone: "+82 10 5555 8100", company: "", jobtitle: "Customer Operations Lead", hs_lead_status: "Evangelist" },
+          resolvedFields: []
+        }
+      ];
+
+      const deals = [
+        { id: "DL-2001", dealname: "Nexora Expansion", amount: "$74,500", closedate: "2026-04-28", stage: "Proposal Sent" },
+        { id: "DL-2002", dealname: "Northstar Renewal", amount: "$31,000", closedate: "2026-05-05", stage: "Negotiation" },
+        { id: "DL-2003", dealname: "Orion Platform Rollout", amount: "$96,800", closedate: "2026-05-19", stage: "Contract Sent" },
+        { id: "DL-2004", dealname: "Solis AI Advisory", amount: "$28,500", closedate: "2026-06-02", stage: "Discovery" },
+        { id: "DL-2005", dealname: "Lumina Migration", amount: "$54,000", closedate: "2026-06-11", stage: "Qualified" }
+      ];
+
+      const duplicatePairs = [
+        {
+          id: "dup-1",
+          leftId: "HS-1002",
+          rightId: "ZH-9002",
+          score: 96,
+          action: "Merge",
+          note: "Email exact match, company alias differs",
+          hubspotMaster: { name: "Marcus Chen", email: "marcus.chen@northstar.com", phone: "+1 212 555 0132", company: "Northstar Systems", title: "Solutions Engineer" },
+          zohoCandidate: { name: "Mark Chen", email: "marcus.chen@northstar.com", phone: "", company: "Northstar", title: "Solutions Architect" }
+        },
+        {
+          id: "dup-2",
+          leftId: "HS-1004",
+          rightId: "ZH-9004",
+          score: 91,
+          action: "Keep Both",
+          note: "Phone differs, likely regional split contact",
+          hubspotMaster: { name: "Daniel Rivera", email: "daniel.rivera@solis.ai", phone: "+1 646 555 0199", company: "Solis AI", title: "Director IT" },
+          zohoCandidate: { name: "Daniel Rivera", email: "daniel.r@solis.ai", phone: "+1 646 555 0100", company: "Solis AI", title: "Director of IT" }
+        },
+        {
+          id: "dup-3",
+          leftId: "HS-1008",
+          rightId: "ZH-9008",
+          score: 88,
+          action: "Ignore",
+          note: "Name and company align, contact details missing on Zoho side",
+          hubspotMaster: { name: "Sara Ahmed", email: "sara.ahmed@bluepeak.ai", phone: "+20 100 555 0981", company: "Bluepeak AI", title: "Program Manager" },
+          zohoCandidate: { name: "Sara Ahmed", email: "", phone: "", company: "Bluepeak AI", title: "Program Manager" }
+        }
+      ];
+
+      const sevenDayTrend = {
+        labels: ["Apr 7", "Apr 8", "Apr 9", "Apr 10", "Apr 11", "Apr 12", "Apr 13"],
+        success: [42, 55, 51, 62, 67, 71, 78],
+        error: [4, 6, 3, 8, 5, 7, 4]
+      };
+
+      const syncLogs = [
+        { timestamp: "2026-04-13 11:08", object: "Contact", recordId: "HS-1001", direction: "HubSpot → Zoho", action: "Update", status: "Success" },
+        { timestamp: "2026-04-13 11:02", object: "Deal", recordId: "DL-2003", direction: "Zoho → HubSpot", action: "Create", status: "Retried" },
+        { timestamp: "2026-04-13 10:58", object: "Contact", recordId: "HS-1005", direction: "HubSpot → Zoho", action: "Update", status: "Success" },
+        { timestamp: "2026-04-13 10:55", object: "Company", recordId: "CO-5012", direction: "Bidirectional", action: "Merge", status: "Skipped" },
+        { timestamp: "2026-04-13 10:51", object: "Task", recordId: "TS-3001", direction: "Zoho → HubSpot", action: "Create", status: "Success" },
+        { timestamp: "2026-04-13 10:44", object: "Contact", recordId: "HS-1004", direction: "HubSpot → Zoho", action: "Update", status: "Error" },
+        { timestamp: "2026-04-13 10:31", object: "Deal", recordId: "DL-2001", direction: "HubSpot → Zoho", action: "Update", status: "Success" },
+        { timestamp: "2026-04-13 10:24", object: "Contact", recordId: "HS-1007", direction: "Zoho → HubSpot", action: "Update", status: "Success" },
+        { timestamp: "2026-04-13 10:18", object: "Contact", recordId: "HS-1010", direction: "Bidirectional", action: "Dedup Review", status: "Skipped" },
+        { timestamp: "2026-04-13 10:12", object: "Contact", recordId: "HS-1003", direction: "HubSpot → Zoho", action: "Create", status: "Success" },
+        { timestamp: "2026-04-13 10:04", object: "Company", recordId: "CO-5010", direction: "Zoho → HubSpot", action: "Update", status: "Success" },
+        { timestamp: "2026-04-13 09:57", object: "Deal", recordId: "DL-2002", direction: "Bidirectional", action: "Conflict Check", status: "Retried" },
+        { timestamp: "2026-04-13 09:42", object: "Contact", recordId: "HS-1002", direction: "HubSpot → Zoho", action: "Merge", status: "Success" },
+        { timestamp: "2026-04-13 09:34", object: "Task", recordId: "TS-3002", direction: "Zoho → HubSpot", action: "Update", status: "Success" },
+        { timestamp: "2026-04-13 09:27", object: "Company", recordId: "CO-5004", direction: "HubSpot → Zoho", action: "Update", status: "Error" },
+        { timestamp: "2026-04-13 09:21", object: "Contact", recordId: "HS-1008", direction: "HubSpot → Zoho", action: "Update", status: "Skipped" },
+        { timestamp: "2026-04-13 09:15", object: "Deal", recordId: "DL-2005", direction: "Zoho → HubSpot", action: "Create", status: "Success" },
+        { timestamp: "2026-04-13 09:04", object: "Contact", recordId: "HS-1006", direction: "Bidirectional", action: "Retry", status: "Retried" },
+        { timestamp: "2026-04-13 08:58", object: "Company", recordId: "CO-4999", direction: "HubSpot → Zoho", action: "Create", status: "Success" },
+        { timestamp: "2026-04-13 08:45", object: "Contact", recordId: "HS-1009", direction: "Zoho → HubSpot", action: "Update", status: "Success" },
+        { timestamp: "2026-04-13 08:37", object: "Task", recordId: "TS-2998", direction: "HubSpot → Zoho", action: "Create", status: "Error" },
+        { timestamp: "2026-04-13 08:22", object: "Contact", recordId: "HS-1001", direction: "Bidirectional", action: "Conflict Check", status: "Success" }
+      ];
+
+      const webhookExamples = {
+        hubspotContactCreated: {
+          label: "HubSpot Contact Created",
+          payload: {
+            eventType: "contact.creation",
+            source: "hubspot",
+            object: "contact",
+            timestamp: "2026-04-13T10:59:02Z",
+            properties: {
+              firstname: "Ava",
+              lastname: "Thompson",
+              email: "ava.thompson@nexora.io",
+              phone: "+1 415 555 0101",
+              company: "Nexora Labs"
+            }
+          }
+        },
+        hubspotDealUpdated: {
+          label: "HubSpot Deal Updated",
+          payload: {
+            eventType: "deal.propertyChange",
+            source: "hubspot",
+            object: "deal",
+            timestamp: "2026-04-13T09:42:18Z",
+            properties: {
+              dealname: "Orion Platform Rollout",
+              amount: 96800,
+              closedate: "2026-05-19",
+              pipeline: "enterprise"
+            }
+          }
+        },
+        zohoLeadCreated: {
+          label: "Zoho Lead Created",
+          payload: {
+            eventType: "Leads.create",
+            source: "zoho",
+            object: "lead",
+            timestamp: "2026-04-13T08:55:47Z",
+            data: {
+              First_Name: "Fatima",
+              Last_Name: "Noor",
+              Email: "fatima.noor@halcyon.io",
+              Phone: "+971 50 555 3321",
+              Company: "Halcyon Ventures"
+            }
+          }
+        }
+      };
+
+      let overviewChart;
+      let logChart;
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function formatDate(date) {
+        return new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        }).format(date);
+      }
+
+      function showToast(message) {
+        const toast = byId("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      function statusClass(status) {
+        const map = {
+          Match: "status-match",
+          Mismatch: "status-mismatch",
+          Missing: "status-missing",
+          Resolved: "status-resolved",
+          Success: "status-success",
+          Error: "status-error",
+          Skipped: "status-skipped",
+          Retried: "status-retried"
+        };
+        return map[status] || "status-skipped";
+      }
+
+      function getContactMappings() {
+        return fieldMappings.filter((mapping) => mapping.object === "Contacts");
+      }
+
+      function computeDiffRows(record) {
+        return getContactMappings().map((mapping) => {
+          const hubValue = record.hubspot[mapping.hubspot] ?? "";
+          const zohoValue = record.zoho[mapping.hubspot] ?? "";
+          let status = "Mismatch";
+          if (record.resolvedFields.includes(mapping.hubspot)) {
+            status = "Resolved";
+          } else if (!hubValue || !zohoValue) {
+            status = "Missing";
+          } else if (String(hubValue).trim() === String(zohoValue).trim()) {
+            status = "Match";
+          }
+          return {
+            field: mapping.hubspot,
+            hubValue,
+            zohoValue,
+            status
+          };
+        });
+      }
+
+      function computeKpis() {
+        const recordsSyncedToday = syncLogs.filter((log) => log.status === "Success" || log.status === "Retried").length;
+        const conflictsDetected = contacts
+          .slice(0, 5)
+          .flatMap((record) => computeDiffRows(record))
+          .filter((row) => row.status === "Mismatch" || row.status === "Missing").length;
+        const errors = syncLogs.filter((log) => log.status === "Error").length;
+        return {
+          recordsSyncedToday,
+          conflictsDetected,
+          errors,
+          lastSync: formatDate(appState.lastSyncTime)
+        };
+      }
+
+      function animateCounter(element, target, suffix = "") {
+        const start = Number(element.dataset.value || 0);
+        const duration = 600;
+        const startTime = performance.now();
+        function tick(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const value = Math.round(start + (target - start) * progress);
+          element.textContent = `${value}${suffix}`;
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            element.dataset.value = target;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function renderNav() {
+        byId("navList").innerHTML = navItems
+          .map(
+            (item) => `
+              <button class="nav-button ${appState.activeTab === item.id ? "active" : ""}" data-tab="${item.id}">
+                <i data-lucide="${item.icon}"></i>
+                <span>${item.label}</span>
+              </button>
+            `
+          )
+          .join("");
+      }
+
+      function renderKpis() {
+        const { recordsSyncedToday, conflictsDetected, errors, lastSync } = computeKpis();
+        byId("kpiStrip").innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Records synced today</div>
+            <div class="kpi-value" id="kpiSynced" data-value="0">0</div>
+            <div class="kpi-foot"><span>Across Contacts, Deals, Tasks</span><span class="status-pill success">Healthy</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Conflicts detected</div>
+            <div class="kpi-value" id="kpiConflicts" data-value="0">0</div>
+            <div class="kpi-foot"><span>Diff + dedup checks</span><span class="status-pill warning">Needs review</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Errors</div>
+            <div class="kpi-value" id="kpiErrors" data-value="0">0</div>
+            <div class="kpi-foot"><span>Retryable exceptions only</span><span class="status-pill error">Monitor</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Last sync time</div>
+            <div class="kpi-value" id="kpiLastSync" style="font-size: 1.15rem; line-height: 1.4;">${lastSync}</div>
+            <div class="kpi-foot"><span>${appState.syncMode} mode</span><span class="status-pill info">${appState.syncDirection}</span></div>
+          </div>
+          <button class="primary-button" id="refreshSyncCycle" style="height: 100%;">
+            <i data-lucide="refresh-cw"></i>
+            Refresh Mock Sync
+          </button>
+        `;
+        animateCounter(byId("kpiSynced"), recordsSyncedToday);
+        animateCounter(byId("kpiConflicts"), conflictsDetected);
+        animateCounter(byId("kpiErrors"), errors);
+      }
+
+      function renderOverviewControls() {
+        byId("directionSelector").innerHTML = directionOptions
+          .map(
+            (option) => `<button class="${appState.syncDirection === option ? "active" : ""}" data-direction="${option}">${option}</button>`
+          )
+          .join("");
+
+        byId("modeSelector").innerHTML = modeOptions
+          .map((option) => `<button class="${appState.syncMode === option ? "active" : ""}" data-mode="${option}">${option}</button>`)
+          .join("");
+
+        const activeToggle = byId("activeToggle");
+        activeToggle.classList.toggle("active", appState.syncActive);
+        byId("activeStateLabel").textContent = appState.syncActive ? "Active pipeline" : "Paused for operator review";
+        byId("syncHeartbeat").className = `status-pill ${appState.syncActive ? "success" : "warning"}`;
+        byId("syncHeartbeat").innerHTML = appState.syncActive
+          ? '<i data-lucide="activity"></i>Sync active'
+          : '<i data-lucide="pause-circle"></i>Sync paused';
+
+        const steps = [
+          { label: "Parse", detail: "Validate webhook or poll payload" },
+          { label: "Map Fields", detail: "Translate object schema" },
+          { label: "Dedup", detail: "Compare identity keys" },
+          { label: "Conflict Check", detail: "Apply overwrite policy" },
+          { label: "Write", detail: "Create or update destination" },
+          { label: "Log", detail: "Persist status + metrics" }
+        ];
+
+        byId("flowGrid").innerHTML = steps
+          .map(
+            (step, index) => `
+              <div class="flow-step">
+                <small>Stage ${index + 1}</small>
+                <strong>${step.label}</strong>
+                <div class="helper" style="position: relative; z-index: 1; margin-top: 8px;">${step.detail}</div>
+                ${index < steps.length - 1 ? '<div class="stage-link"></div>' : ""}
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function renderMappingTable() {
+        const filter = appState.mappingFilter;
+        const rows = fieldMappings.filter((mapping) => filter === "All" || mapping.object === filter);
+        byId("mappingTableBody").innerHTML = rows
+          .map(
+            (mapping) => `
+              <tr data-id="${mapping.id}">
+                <td>
+                  <select data-field="object">
+                    ${objectOptions.map((option) => `<option value="${option}" ${mapping.object === option ? "selected" : ""}>${option}</option>`).join("")}
+                  </select>
+                </td>
+                <td><input data-field="hubspot" value="${mapping.hubspot}" /></td>
+                <td><input data-field="zoho" value="${mapping.zoho}" /></td>
+                <td>
+                  <select data-field="rule">
+                    ${ruleOptions.map((option) => `<option value="${option}" ${mapping.rule === option ? "selected" : ""}>${option}</option>`).join("")}
+                  </select>
+                </td>
+                <td><button class="ghost-button delete-mapping" data-id="${mapping.id}"><i data-lucide="trash"></i>Delete</button></td>
+              </tr>
+            `
+          )
+          .join("");
+      }
+
+      function renderRecordDiff() {
+        const recordSet = contacts.slice(0, 5);
+        byId("recordPills").innerHTML = recordSet
+          .map(
+            (record) => `
+              <button class="record-pill ${appState.selectedRecordId === record.id ? "active" : ""}" data-record-id="${record.id}">
+                <strong>${record.name}</strong>
+                <div class="helper" style="margin-top: 6px;">${record.id}</div>
+              </button>
+            `
+          )
+          .join("");
+
+        const record = contacts.find((item) => item.id === appState.selectedRecordId) || recordSet[0];
+        const rows = computeDiffRows(record);
+        byId("diffTableBody").innerHTML = rows
+          .map(
+            (row) => `
+              <tr>
+                <td><strong>${row.field}</strong></td>
+                <td>${row.hubValue || '<span class="muted">Empty</span>'}</td>
+                <td>${row.zohoValue || '<span class="muted">Empty</span>'}</td>
+                <td><span class="status-badge ${statusClass(row.status)}">${row.status}</span></td>
+              </tr>
+            `
+          )
+          .join("");
+      }
+
+      function renderDedup() {
+        byId("dedupKeySelect").innerHTML = dedupKeys
+          .map((key) => `<option value="${key}" ${appState.dedupKey === key ? "selected" : ""}>${key}</option>`)
+          .join("");
+
+        byId("pairList").innerHTML = duplicatePairs
+          .map(
+            (pair) => `
+              <div class="pair-card ${appState.selectedPairId === pair.id ? "active" : ""}" data-pair-id="${pair.id}">
+                <div class="toggle-row">
+                  <div>
+                    <strong>${pair.hubspotMaster.name}</strong>
+                    <div class="helper" style="margin-top: 6px;">${pair.leftId} ↔ ${pair.rightId}</div>
+                  </div>
+                  <span class="score" style="font-size: 1.15rem;">${pair.score}%</span>
+                </div>
+                <div class="helper" style="margin: 10px 0 14px;">${pair.note}</div>
+                <div class="mapping-toolbar">
+                  <button class="secondary-button dedup-action" data-action="Merge" data-id="${pair.id}">Merge</button>
+                  <button class="ghost-button dedup-action" data-action="Keep Both" data-id="${pair.id}">Keep Both</button>
+                  <button class="ghost-button dedup-action" data-action="Ignore" data-id="${pair.id}">Ignore</button>
+                </div>
+                <div style="margin-top: 12px;"><span class="status-pill info">${appState.dedupKey} key</span> <span class="status-pill ${pair.action === "Merge" ? "success" : pair.action === "Keep Both" ? "warning" : "info"}">${pair.action}</span></div>
+              </div>
+            `
+          )
+          .join("");
+
+        const pair = duplicatePairs.find((item) => item.id === appState.selectedPairId) || duplicatePairs[0];
+        byId("dedupScore").textContent = `${pair.score}%`;
+        const merged = buildMergedRecord(pair);
+        byId("mergePreview").innerHTML = Object.entries(merged)
+          .map(
+            ([key, value]) => `
+              <div class="preview-field">
+                <small>${key}</small>
+                <strong>${value || "Empty"}</strong>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function buildMergedRecord(pair) {
+        if (pair.action !== "Merge") {
+          return {
+            action: pair.action,
+            master_record: pair.hubspotMaster.name,
+            email: pair.hubspotMaster.email || pair.zohoCandidate.email || "Empty",
+            phone: pair.hubspotMaster.phone || pair.zohoCandidate.phone || "Empty",
+            company: pair.hubspotMaster.company || pair.zohoCandidate.company || "Empty",
+            title: pair.hubspotMaster.title || pair.zohoCandidate.title || "Empty"
+          };
+        }
+        return {
+          action: "Merge",
+          master_record: pair.hubspotMaster.name,
+          email: pair.hubspotMaster.email || pair.zohoCandidate.email || "Empty",
+          phone: pair.hubspotMaster.phone || pair.zohoCandidate.phone || "Empty",
+          company: pair.hubspotMaster.company || pair.zohoCandidate.company || "Empty",
+          title: pair.hubspotMaster.title || pair.zohoCandidate.title || "Empty"
+        };
+      }
+
+      function filteredLogs() {
+        return appState.logFilter === "All" ? syncLogs : syncLogs.filter((entry) => entry.status === appState.logFilter);
+      }
+
+      function renderLogs() {
+        byId("logFilterBar").innerHTML = logFilters
+          .map(
+            (filter) => `<button class="chip filter-chip ${appState.logFilter === filter ? "active" : ""}" data-log-filter="${filter}">${filter}</button>`
+          )
+          .join("");
+
+        const rows = filteredLogs();
+        byId("logTableBody").innerHTML = rows.length
+          ? rows
+              .map(
+                (log) => `
+                  <tr>
+                    <td>${log.timestamp}</td>
+                    <td>${log.object}</td>
+                    <td>${log.recordId}</td>
+                    <td>${log.direction}</td>
+                    <td>${log.action}</td>
+                    <td><span class="status-badge ${statusClass(log.status)}">${log.status}</span></td>
+                  </tr>
+                `
+              )
+              .join("")
+          : `
+            <tr>
+              <td colspan="6" class="muted">No log entries match the current filter.</td>
+            </tr>
+          `;
+      }
+
+      function renderWebhookControls() {
+        byId("webhookExampleSelect").innerHTML = Object.entries(webhookExamples)
+          .map(
+            ([key, example]) => `<option value="${key}" ${appState.webhookExampleKey === key ? "selected" : ""}>${example.label}</option>`
+          )
+          .join("");
+        if (!byId("webhookInput").value.trim()) {
+          byId("webhookInput").value = JSON.stringify(webhookExamples[appState.webhookExampleKey].payload, null, 2);
+        }
+        renderWebhookOutput();
+      }
+
+      function renderWebhookOutput() {
+        const summary = appState.parsedWebhook
+          ? [
+              { label: "Event Type", value: appState.parsedWebhook.eventType },
+              { label: "Object", value: appState.parsedWebhook.object },
+              { label: "Fields Detected", value: String(appState.parsedWebhook.fieldsDetected) },
+              { label: "Proposed Action", value: appState.parsedWebhook.proposedAction },
+              { label: "Source", value: appState.parsedWebhook.source },
+              { label: "Mode", value: appState.liveMode ? "Live-ready" : "Demo" }
+            ]
+          : [
+              { label: "Event Type", value: "Not parsed" },
+              { label: "Object", value: "Awaiting input" },
+              { label: "Fields Detected", value: "0" }
+            ];
+
+        byId("parsedSummary").innerHTML = summary
+          .map(
+            (item) => `
+              <div class="parsed-card">
+                <small>${item.label}</small>
+                <strong>${item.value}</strong>
+              </div>
+            `
+          )
+          .join("");
+
+        byId("webhookJsonOutput").textContent = JSON.stringify(appState.webhookOutput, null, 2);
+        byId("dryRunOutput").innerHTML = appState.dryRunResult.length
+          ? appState.dryRunResult
+              .map(
+                (step) => `
+                  <div class="dry-step">
+                    <div>
+                      <strong>${step.step}</strong>
+                      <div class="helper" style="margin-top: 6px;">${step.detail}</div>
+                    </div>
+                    <span class="status-badge ${step.pass ? "status-success" : "status-error"}">${step.pass ? "Pass" : "Fail"}</span>
+                  </div>
+                `
+              )
+              .join("")
+          : '<div class="muted">Run a dry run to see pipeline stage outcomes.</div>';
+
+        const label = byId("webhookResultLabel");
+        if (appState.parsedWebhook) {
+          label.className = "status-pill success";
+          label.innerHTML = `<i data-lucide="check-check"></i>${appState.parsedWebhook.proposedAction}`;
+        } else {
+          label.className = "status-pill info";
+          label.innerHTML = '<i data-lucide="send"></i>Awaiting payload';
+        }
+      }
+
+      function renderSettings() {
+        const settings = appState.settings;
+        byId("hubspotApiKey").value = settings.hubspotApiKey;
+        byId("zohoClientId").value = settings.zohoClientId;
+        byId("zohoClientSecret").value = settings.zohoClientSecret;
+        byId("zohoOAuthToken").value = settings.zohoOAuthToken;
+        byId("modalHubspotApiKey").value = settings.hubspotApiKey;
+        byId("modalZohoClientId").value = settings.zohoClientId;
+        byId("modalZohoClientSecret").value = settings.zohoClientSecret;
+        byId("modalZohoOAuthToken").value = settings.zohoOAuthToken;
+        byId("syncInterval").value = settings.syncInterval;
+        byId("retryOnError").value = String(settings.retryOnError);
+        byId("maxRetries").value = settings.maxRetries;
+        byId("logRetention").value = settings.logRetention;
+        byId("liveModeToggle").classList.toggle("active", appState.liveMode);
+        byId("modeBadge").innerHTML = appState.liveMode
+          ? '<i data-lucide="plug-zap"></i><strong>Live Mode</strong>'
+          : '<i data-lucide="flask-conical"></i><strong>Demo Mode</strong>';
+        if (!appState.liveMode && appState.connectionState.label === "Live mode enabled") {
+          appState.connectionState = {
+            tone: "info",
+            icon: "wifi",
+            label: "Demo credentials inactive"
+          };
+        }
+        byId("connectionStatus").className = `status-pill ${appState.connectionState.tone}`;
+        byId("connectionStatus").innerHTML = `<i data-lucide="${appState.connectionState.icon}"></i>${appState.connectionState.label}`;
+      }
+
+      function renderTabVisibility() {
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `tab-${appState.activeTab}`);
+        });
+      }
+
+      function renderAll() {
+        renderNav();
+        renderKpis();
+        renderOverviewControls();
+        renderMappingTable();
+        renderRecordDiff();
+        renderDedup();
+        renderLogs();
+        renderWebhookControls();
+        renderSettings();
+        renderTabVisibility();
+        updateCharts();
+        updateSidebarState();
+        updateModalState();
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      }
+
+      function updateSidebarState() {
+        byId("sidebar").classList.toggle("open", appState.sidebarOpen);
+        byId("drawerBackdrop").classList.toggle("open", appState.sidebarOpen);
+      }
+
+      function updateModalState() {
+        byId("credentialModal").classList.toggle("open", appState.modalOpen);
+        byId("modalBackdrop").classList.toggle("open", appState.modalOpen);
+      }
+
+      function initCharts() {
+        const sharedOptions = {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: getCssVariable("--text-soft"),
+                usePointStyle: true,
+                pointStyle: "circle"
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: getCssVariable("--text-soft") },
+              grid: { color: "rgba(148, 163, 184, 0.08)" }
+            },
+            y: {
+              ticks: { color: getCssVariable("--text-soft") },
+              grid: { color: "rgba(148, 163, 184, 0.08)" }
+            }
+          }
+        };
+
+        overviewChart = new Chart(byId("overviewChart"), {
+          type: "line",
+          data: {
+            labels: sevenDayTrend.labels,
+            datasets: [
+              {
+                label: "Success",
+                data: sevenDayTrend.success,
+                borderColor: "#4F8EF7",
+                backgroundColor: "rgba(79, 142, 247, 0.18)",
+                fill: true,
+                tension: 0.34,
+                pointRadius: 3
+              },
+              {
+                label: "Error",
+                data: sevenDayTrend.error,
+                borderColor: "#F87171",
+                backgroundColor: "rgba(248, 113, 113, 0.12)",
+                fill: true,
+                tension: 0.34,
+                pointRadius: 3
+              }
+            ]
+          },
+          options: sharedOptions
+        });
+
+        logChart = new Chart(byId("logChart"), {
+          type: "doughnut",
+          data: {
+            labels: ["Success", "Error", "Skipped", "Retried"],
+            datasets: [
+              {
+                data: [1, 1, 1, 1],
+                backgroundColor: ["#34D399", "#F87171", "#94A3B8", "#2DD4BF"],
+                borderWidth: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  color: getCssVariable("--text-soft"),
+                  usePointStyle: true,
+                  pointStyle: "circle"
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function getCssVariable(name) {
+        return getComputedStyle(document.body).getPropertyValue(name).trim();
+      }
+
+      function updateCharts() {
+        if (!overviewChart || !logChart) {
+          return;
+        }
+
+        overviewChart.options.plugins.legend.labels.color = getCssVariable("--text-soft");
+        overviewChart.options.scales.x.ticks.color = getCssVariable("--text-soft");
+        overviewChart.options.scales.y.ticks.color = getCssVariable("--text-soft");
+        overviewChart.update();
+
+        const counts = syncLogs.reduce(
+          (acc, entry) => {
+            acc[entry.status] = (acc[entry.status] || 0) + 1;
+            return acc;
+          },
+          { Success: 0, Error: 0, Skipped: 0, Retried: 0 }
+        );
+        logChart.data.datasets[0].data = [counts.Success, counts.Error, counts.Skipped, counts.Retried];
+        logChart.options.plugins.legend.labels.color = getCssVariable("--text-soft");
+        logChart.update();
+      }
+
+      function saveMappingsFromTable() {
+        const rows = Array.from(byId("mappingTableBody").querySelectorAll("tr"));
+        rows.forEach((row) => {
+          const id = row.dataset.id;
+          const target = fieldMappings.find((mapping) => mapping.id === id);
+          if (!target) {
+            return;
+          }
+          target.object = row.querySelector('[data-field="object"]').value;
+          target.hubspot = row.querySelector('[data-field="hubspot"]').value.trim();
+          target.zoho = row.querySelector('[data-field="zoho"]').value.trim();
+          target.rule = row.querySelector('[data-field="rule"]').value;
+        });
+        appState.savedMappingsAt = new Date();
+      }
+
+      function resolveAllDiffs() {
+        const mappings = getContactMappings();
+        contacts.slice(0, 5).forEach((record) => {
+          record.resolvedFields = [];
+          mappings.forEach((mapping) => {
+            const hubValue = record.hubspot[mapping.hubspot] ?? "";
+            const zohoValue = record.zoho[mapping.hubspot] ?? "";
+            if (mapping.rule === "Always Overwrite") {
+              record.zoho[mapping.hubspot] = hubValue;
+              record.resolvedFields.push(mapping.hubspot);
+            } else if (mapping.rule === "Fill if Empty" && !zohoValue && hubValue) {
+              record.zoho[mapping.hubspot] = hubValue;
+              record.resolvedFields.push(mapping.hubspot);
+            }
+          });
+        });
+        appState.lastSyncTime = new Date();
+        syncLogs.unshift({
+          timestamp: new Date().toISOString().slice(0, 16).replace("T", " "),
+          object: "Contact",
+          recordId: "BATCH-RESOLVE",
+          direction: appState.syncDirection,
+          action: "Conflict Resolution",
+          status: "Success"
+        });
+      }
+
+      function exportCsv(filename, rows) {
+        const csvContent = rows
+          .map((row) =>
+            row
+              .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
+              .join(",")
+          )
+          .join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      function parseWebhookPayload() {
+        const raw = byId("webhookInput").value.trim();
+        if (!raw) {
+          showToast("Paste or load a webhook payload first.");
+          return false;
+        }
+
+        try {
+          const payload = JSON.parse(raw);
+          const source = payload.source || (payload.eventType && payload.eventType.toLowerCase().includes("hubspot") ? "hubspot" : "zoho");
+          const object = payload.object || (payload.eventType || "event").split(".")[0];
+          const fieldBucket = payload.properties || payload.data || {};
+          const fieldKeys = Object.keys(fieldBucket);
+          const proposedAction = source === "hubspot" ? "Sync to Zoho" : "Sync to HubSpot";
+          appState.parsedWebhook = {
+            eventType: payload.eventType || "unknown.event",
+            source: String(source).replace(/^./, (char) => char.toUpperCase()),
+            object: String(object).replace(/^./, (char) => char.toUpperCase()),
+            fieldsDetected: fieldKeys.length,
+            proposedAction
+          };
+          appState.webhookOutput = {
+            parsed: appState.parsedWebhook,
+            detectedFields: fieldKeys,
+            fieldPayload: fieldBucket
+          };
+          renderWebhookOutput();
+          if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+          showToast("Webhook parsed successfully.");
+          return true;
+        } catch (error) {
+          appState.parsedWebhook = null;
+          appState.webhookOutput = { error: error.message };
+          appState.dryRunResult = [];
+          renderWebhookOutput();
+          showToast("Invalid JSON payload.");
+          return false;
+        }
+      }
+
+      function runDryWebhook() {
+        if (!parseWebhookPayload()) {
+          return;
+        }
+        const hasFields = appState.parsedWebhook.fieldsDetected > 0;
+        const isActive = appState.syncActive;
+        const result = [
+          { step: "Parse payload", detail: "JSON parsed and event metadata extracted.", pass: true },
+          { step: "Validate schema", detail: hasFields ? "Required field bucket detected." : "No mapped field payload detected.", pass: hasFields },
+          { step: "Apply field mapping", detail: `Matched against ${getContactMappings().length} contact mapping rules.`, pass: true },
+          { step: "Dedup check", detail: `Running ${appState.dedupKey} comparison strategy.`, pass: true },
+          { step: "Conflict policy", detail: isActive ? "Pipeline active, overwrite policy can execute." : "Pipeline paused by operator.", pass: isActive },
+          { step: "Destination write", detail: appState.liveMode ? "Live mode enabled. Destination call ready." : "Demo mode dry run only.", pass: true },
+          { step: "Log dispatch", detail: "Telemetry packet would be written to sync log.", pass: true }
+        ];
+        appState.dryRunResult = result;
+        appState.webhookOutput = {
+          ...appState.webhookOutput,
+          dryRun: result,
+          outcome: result.every((step) => step.pass) ? "Ready to sync" : "Needs review"
+        };
+        renderWebhookOutput();
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+        showToast("Dry run completed.");
+      }
+
+      function loadSelectedWebhookExample() {
+        const example = webhookExamples[appState.webhookExampleKey];
+        byId("webhookInput").value = JSON.stringify(example.payload, null, 2);
+        showToast(`${example.label} loaded.`);
+      }
+
+      function syncSettingsFromInputs() {
+        appState.settings.hubspotApiKey = byId("hubspotApiKey").value;
+        appState.settings.zohoClientId = byId("zohoClientId").value;
+        appState.settings.zohoClientSecret = byId("zohoClientSecret").value;
+        appState.settings.zohoOAuthToken = byId("zohoOAuthToken").value;
+        appState.settings.syncInterval = byId("syncInterval").value;
+        appState.settings.retryOnError = byId("retryOnError").value === "true";
+        appState.settings.maxRetries = Number(byId("maxRetries").value || 0);
+        appState.settings.logRetention = byId("logRetention").value;
+      }
+
+      function syncSettingsFromModal() {
+        appState.settings.hubspotApiKey = byId("modalHubspotApiKey").value;
+        appState.settings.zohoClientId = byId("modalZohoClientId").value;
+        appState.settings.zohoClientSecret = byId("modalZohoClientSecret").value;
+        appState.settings.zohoOAuthToken = byId("modalZohoOAuthToken").value;
+      }
+
+      function mockConnectionTest() {
+        syncSettingsFromInputs();
+        const creds = appState.settings;
+        const score = [creds.hubspotApiKey, creds.zohoClientId, creds.zohoClientSecret, creds.zohoOAuthToken]
+          .filter(Boolean)
+          .join("")
+          .length;
+        const passed = score > 18 || !appState.liveMode;
+        appState.connectionState = passed
+          ? { tone: "success", icon: "check-circle-2", label: "Mock connection successful" }
+          : { tone: "error", icon: "x-circle", label: "Mock authentication failed" };
+        byId("connectionStatus").className = `status-pill ${appState.connectionState.tone}`;
+        byId("connectionStatus").innerHTML = `<i data-lucide="${appState.connectionState.icon}"></i>${appState.connectionState.label}`;
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+        showToast(passed ? "Connection test passed." : "Connection test failed.");
+      }
+
+      function refreshMockSyncCycle() {
+        const successBoost = Math.floor(Math.random() * 5) + 4;
+        const errorBoost = Math.floor(Math.random() * 2);
+        sevenDayTrend.success[sevenDayTrend.success.length - 1] += successBoost;
+        sevenDayTrend.error[sevenDayTrend.error.length - 1] += errorBoost;
+        appState.lastSyncTime = new Date();
+        const statuses = ["Success", "Success", "Success", "Retried", "Skipped", "Error"];
+        const status = statuses[Math.floor(Math.random() * statuses.length)];
+        syncLogs.unshift({
+          timestamp: new Date().toISOString().slice(0, 16).replace("T", " "),
+          object: ["Contact", "Deal", "Company", "Task"][Math.floor(Math.random() * 4)],
+          recordId: ["HS-1006", "DL-2004", "CO-5006", "TS-3011"][Math.floor(Math.random() * 4)],
+          direction: appState.syncDirection,
+          action: ["Update", "Create", "Conflict Check", "Merge"][Math.floor(Math.random() * 4)],
+          status
+        });
+        if (syncLogs.length > 30) {
+          syncLogs.pop();
+        }
+        renderAll();
+        showToast("Mock sync cycle refreshed.");
+      }
+
+      function bindEvents() {
+        document.addEventListener("click", (event) => {
+          const tabButton = event.target.closest("[data-tab]");
+          if (tabButton) {
+            appState.activeTab = tabButton.dataset.tab;
+            appState.sidebarOpen = false;
+            renderAll();
+            return;
+          }
+
+          const refreshButton = event.target.closest("#refreshSyncCycle");
+          if (refreshButton) {
+            refreshMockSyncCycle();
+            return;
+          }
+
+          const directionButton = event.target.closest("[data-direction]");
+          if (directionButton) {
+            appState.syncDirection = directionButton.dataset.direction;
+            renderAll();
+            return;
+          }
+
+          const modeButton = event.target.closest("[data-mode]");
+          if (modeButton) {
+            appState.syncMode = modeButton.dataset.mode;
+            renderAll();
+            return;
+          }
+
+          const recordButton = event.target.closest("[data-record-id]");
+          if (recordButton) {
+            appState.selectedRecordId = recordButton.dataset.recordId;
+            renderRecordDiff();
+            return;
+          }
+
+          const pairButton = event.target.closest("[data-pair-id]");
+          if (pairButton) {
+            appState.selectedPairId = pairButton.dataset.pairId;
+            renderDedup();
+            if (window.lucide && typeof window.lucide.createIcons === "function") {
+              window.lucide.createIcons();
+            }
+            return;
+          }
+
+          const actionButton = event.target.closest(".dedup-action");
+          if (actionButton) {
+            const pair = duplicatePairs.find((item) => item.id === actionButton.dataset.id);
+            pair.action = actionButton.dataset.action;
+            appState.selectedPairId = pair.id;
+            renderDedup();
+            if (window.lucide && typeof window.lucide.createIcons === "function") {
+              window.lucide.createIcons();
+            }
+            showToast(`Dedup action set to ${pair.action}.`);
+            return;
+          }
+
+          const logFilter = event.target.closest("[data-log-filter]");
+          if (logFilter) {
+            appState.logFilter = logFilter.dataset.logFilter;
+            renderLogs();
+            return;
+          }
+
+          const deleteMapping = event.target.closest(".delete-mapping");
+          if (deleteMapping) {
+            const index = fieldMappings.findIndex((mapping) => mapping.id === deleteMapping.dataset.id);
+            if (index >= 0) {
+              fieldMappings.splice(index, 1);
+              renderMappingTable();
+              if (window.lucide && typeof window.lucide.createIcons === "function") {
+                window.lucide.createIcons();
+              }
+            }
+            return;
+          }
+        });
+
+        byId("menuToggle").addEventListener("click", () => {
+          appState.sidebarOpen = !appState.sidebarOpen;
+          updateSidebarState();
+        });
+
+        byId("drawerBackdrop").addEventListener("click", () => {
+          appState.sidebarOpen = false;
+          updateSidebarState();
+        });
+
+        byId("themeToggle").addEventListener("click", () => {
+          appState.theme = appState.theme === "dark" ? "light" : "dark";
+          document.body.dataset.theme = appState.theme;
+          updateCharts();
+          renderAll();
+        });
+
+        byId("activeToggle").addEventListener("click", () => {
+          appState.syncActive = !appState.syncActive;
+          renderOverviewControls();
+          renderKpis();
+          if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+        });
+
+        byId("mappingObjectFilter").addEventListener("change", (event) => {
+          appState.mappingFilter = event.target.value;
+          renderMappingTable();
+          if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+        });
+
+        byId("addMappingRow").addEventListener("click", () => {
+          fieldMappings.push({
+            id: `map-${Math.random().toString(36).slice(2, 8)}`,
+            object: "Contacts",
+            hubspot: "custom_field",
+            zoho: "Custom_Field",
+            rule: "Fill if Empty"
+          });
+          renderMappingTable();
+          if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+        });
+
+        byId("saveMappings").addEventListener("click", () => {
+          saveMappingsFromTable();
+          renderRecordDiff();
+          showToast("Mapping configuration saved.");
+        });
+
+        byId("resolveAllDiffs").addEventListener("click", () => {
+          resolveAllDiffs();
+          renderAll();
+          showToast("All visible diff records resolved.");
+        });
+
+        byId("exportDiffCsv").addEventListener("click", () => {
+          const record = contacts.find((item) => item.id === appState.selectedRecordId);
+          const rows = [["Field", "HubSpot Value", "Zoho Value", "Status"], ...computeDiffRows(record).map((row) => [row.field, row.hubValue, row.zohoValue, row.status])];
+          exportCsv("crm-record-diff.csv", rows);
+          showToast("Diff exported as CSV.");
+        });
+
+        byId("dedupKeySelect").addEventListener("change", (event) => {
+          appState.dedupKey = event.target.value;
+          renderDedup();
+          if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+        });
+
+        byId("exportLogCsv").addEventListener("click", () => {
+          const rows = [["Timestamp", "Object", "Record ID", "Direction", "Action", "Status"], ...filteredLogs().map((log) => [log.timestamp, log.object, log.recordId, log.direction, log.action, log.status])];
+          exportCsv("crm-sync-log.csv", rows);
+          showToast("Log exported as CSV.");
+        });
+
+        byId("clearLog").addEventListener("click", () => {
+          syncLogs.splice(0, syncLogs.length);
+          renderAll();
+          showToast("Sync log cleared.");
+        });
+
+        byId("webhookExampleSelect").addEventListener("change", (event) => {
+          appState.webhookExampleKey = event.target.value;
+        });
+
+        byId("loadWebhookExample").addEventListener("click", () => {
+          loadSelectedWebhookExample();
+        });
+
+        byId("parseWebhook").addEventListener("click", parseWebhookPayload);
+        byId("dryRunWebhook").addEventListener("click", runDryWebhook);
+
+        byId("copyWebhookOutput").addEventListener("click", async () => {
+          const payload = JSON.stringify(appState.webhookOutput, null, 2);
+          try {
+            await navigator.clipboard.writeText(payload);
+            showToast("Webhook output copied.");
+          } catch (error) {
+            showToast("Clipboard unavailable in this browser.");
+          }
+        });
+
+        ["hubspotApiKey", "zohoClientId", "zohoClientSecret", "zohoOAuthToken", "syncInterval", "retryOnError", "maxRetries", "logRetention"].forEach((id) => {
+          byId(id).addEventListener("input", syncSettingsFromInputs);
+          byId(id).addEventListener("change", syncSettingsFromInputs);
+        });
+
+        byId("liveModeToggle").addEventListener("click", () => {
+          appState.liveMode = !appState.liveMode;
+          if (appState.liveMode && appState.connectionState.label === "Demo credentials inactive") {
+            appState.connectionState = {
+              tone: "warning",
+              icon: "shield-alert",
+              label: "Live mode enabled"
+            };
+          }
+          renderSettings();
+          if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+          showToast(appState.liveMode ? "Live mode enabled." : "Demo mode restored.");
+        });
+
+        byId("testConnection").addEventListener("click", mockConnectionTest);
+
+        function openCredentialModal() {
+          appState.modalOpen = true;
+          renderSettings();
+          updateModalState();
+          if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+        }
+
+        function closeCredentialModal() {
+          appState.modalOpen = false;
+          updateModalState();
+        }
+
+        byId("openCredentialModal").addEventListener("click", openCredentialModal);
+        byId("settingsOpenCredentialModal").addEventListener("click", openCredentialModal);
+        byId("closeCredentialModal").addEventListener("click", closeCredentialModal);
+        byId("dismissCredentialModal").addEventListener("click", closeCredentialModal);
+        byId("modalBackdrop").addEventListener("click", closeCredentialModal);
+
+        ["modalHubspotApiKey", "modalZohoClientId", "modalZohoClientSecret", "modalZohoOAuthToken"].forEach((id) => {
+          byId(id).addEventListener("input", syncSettingsFromModal);
+        });
+
+        byId("saveModalCredentials").addEventListener("click", () => {
+          syncSettingsFromModal();
+          renderSettings();
+          closeCredentialModal();
+          showToast("Credentials applied to in-memory state.");
+        });
+      }
+
+      function seedSelects() {
+        byId("mappingObjectFilter").innerHTML = ["All", ...objectOptions]
+          .map((option) => `<option value="${option}" ${appState.mappingFilter === option ? "selected" : ""}>${option}</option>`)
+          .join("");
+      }
+
+      function init() {
+        seedSelects();
+        renderAll();
+        initCharts();
+        renderAll();
+        bindEvents();
+      }
+
+      window.addEventListener("load", init);
+    </script>
+  </body>
+</html>
