@@ -63,6 +63,7 @@
       body {
         margin: 0;
         min-height: 100%;
+        overflow-x: hidden;
         font-family: "Inter", sans-serif;
         background:
           radial-gradient(circle at top left, rgba(79, 142, 247, 0.18), transparent 28%),
@@ -212,6 +213,7 @@
       .shell-body {
         display: flex;
         flex: 1;
+        min-width: 0;
       }
 
       .sidebar {
@@ -304,10 +306,12 @@
 
       .main-content {
         flex: 1;
+        min-width: 0;
         padding: 24px;
         display: flex;
         flex-direction: column;
         gap: 24px;
+        overflow-x: hidden;
       }
 
       .kpi-strip {
@@ -614,10 +618,17 @@
       }
 
       .chart-wrap {
-        min-height: 300px;
+        height: 340px;
+        min-height: 340px;
       }
 
       canvas {
+        display: block;
+        max-width: 100% !important;
+      }
+
+      .chart-wrap canvas,
+      .log-chart-wrap canvas {
         width: 100% !important;
         height: 100% !important;
       }
@@ -663,6 +674,7 @@
 
       .table-shell {
         overflow: auto;
+        max-width: 100%;
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
       }
@@ -817,7 +829,8 @@
       }
 
       .log-chart-wrap {
-        min-height: 280px;
+        height: 340px;
+        min-height: 340px;
       }
 
       .webhook-grid {
@@ -1016,6 +1029,12 @@
 
         .topbar {
           padding: 16px 18px;
+        }
+
+        .chart-wrap,
+        .log-chart-wrap {
+          height: 300px;
+          min-height: 300px;
         }
 
         .brand p {
@@ -1698,6 +1717,7 @@
 
       let overviewChart;
       let logChart;
+      let iconRefreshFrame = 0;
 
       function byId(id) {
         return document.getElementById(id);
@@ -1732,6 +1752,19 @@
           Retried: "status-retried"
         };
         return map[status] || "status-skipped";
+      }
+
+      function scheduleIconRefresh() {
+        if (!window.lucide || typeof window.lucide.createIcons !== "function") {
+          return;
+        }
+        if (iconRefreshFrame) {
+          cancelAnimationFrame(iconRefreshFrame);
+        }
+        iconRefreshFrame = requestAnimationFrame(() => {
+          window.lucide.createIcons();
+          iconRefreshFrame = 0;
+        });
       }
 
       function getContactMappings() {
@@ -2147,9 +2180,7 @@
         updateCharts();
         updateSidebarState();
         updateModalState();
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
-          window.lucide.createIcons();
-        }
+        scheduleIconRefresh();
       }
 
       function updateSidebarState() {
@@ -2257,7 +2288,8 @@
         overviewChart.options.plugins.legend.labels.color = getCssVariable("--text-soft");
         overviewChart.options.scales.x.ticks.color = getCssVariable("--text-soft");
         overviewChart.options.scales.y.ticks.color = getCssVariable("--text-soft");
-        overviewChart.update();
+        overviewChart.resize();
+        overviewChart.update("none");
 
         const counts = syncLogs.reduce(
           (acc, entry) => {
@@ -2268,7 +2300,29 @@
         );
         logChart.data.datasets[0].data = [counts.Success, counts.Error, counts.Skipped, counts.Retried];
         logChart.options.plugins.legend.labels.color = getCssVariable("--text-soft");
-        logChart.update();
+        logChart.resize();
+        logChart.update("none");
+      }
+
+      function renderNavigationState() {
+        renderNav();
+        renderTabVisibility();
+        updateSidebarState();
+        scheduleIconRefresh();
+      }
+
+      function renderOverviewState() {
+        renderKpis();
+        renderOverviewControls();
+        updateCharts();
+        scheduleIconRefresh();
+      }
+
+      function renderLogState() {
+        renderKpis();
+        renderLogs();
+        updateCharts();
+        scheduleIconRefresh();
       }
 
       function saveMappingsFromTable() {
@@ -2360,9 +2414,7 @@
             fieldPayload: fieldBucket
           };
           renderWebhookOutput();
-          if (window.lucide && typeof window.lucide.createIcons === "function") {
-            window.lucide.createIcons();
-          }
+          scheduleIconRefresh();
           showToast("Webhook parsed successfully.");
           return true;
         } catch (error) {
@@ -2397,9 +2449,7 @@
           outcome: result.every((step) => step.pass) ? "Ready to sync" : "Needs review"
         };
         renderWebhookOutput();
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
-          window.lucide.createIcons();
-        }
+        scheduleIconRefresh();
         showToast("Dry run completed.");
       }
 
@@ -2440,9 +2490,7 @@
           : { tone: "error", icon: "x-circle", label: "Mock authentication failed" };
         byId("connectionStatus").className = `status-pill ${appState.connectionState.tone}`;
         byId("connectionStatus").innerHTML = `<i data-lucide="${appState.connectionState.icon}"></i>${appState.connectionState.label}`;
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
-          window.lucide.createIcons();
-        }
+        scheduleIconRefresh();
         showToast(passed ? "Connection test passed." : "Connection test failed.");
       }
 
@@ -2465,7 +2513,8 @@
         if (syncLogs.length > 30) {
           syncLogs.pop();
         }
-        renderAll();
+        renderOverviewState();
+        renderLogs();
         showToast("Mock sync cycle refreshed.");
       }
 
@@ -2475,7 +2524,7 @@
           if (tabButton) {
             appState.activeTab = tabButton.dataset.tab;
             appState.sidebarOpen = false;
-            renderAll();
+            renderNavigationState();
             return;
           }
 
@@ -2488,14 +2537,14 @@
           const directionButton = event.target.closest("[data-direction]");
           if (directionButton) {
             appState.syncDirection = directionButton.dataset.direction;
-            renderAll();
+            renderOverviewState();
             return;
           }
 
           const modeButton = event.target.closest("[data-mode]");
           if (modeButton) {
             appState.syncMode = modeButton.dataset.mode;
-            renderAll();
+            renderOverviewState();
             return;
           }
 
@@ -2510,9 +2559,7 @@
           if (pairButton) {
             appState.selectedPairId = pairButton.dataset.pairId;
             renderDedup();
-            if (window.lucide && typeof window.lucide.createIcons === "function") {
-              window.lucide.createIcons();
-            }
+            scheduleIconRefresh();
             return;
           }
 
@@ -2522,9 +2569,7 @@
             pair.action = actionButton.dataset.action;
             appState.selectedPairId = pair.id;
             renderDedup();
-            if (window.lucide && typeof window.lucide.createIcons === "function") {
-              window.lucide.createIcons();
-            }
+            scheduleIconRefresh();
             showToast(`Dedup action set to ${pair.action}.`);
             return;
           }
@@ -2542,9 +2587,7 @@
             if (index >= 0) {
               fieldMappings.splice(index, 1);
               renderMappingTable();
-              if (window.lucide && typeof window.lucide.createIcons === "function") {
-                window.lucide.createIcons();
-              }
+              scheduleIconRefresh();
             }
             return;
           }
@@ -2564,24 +2607,18 @@
           appState.theme = appState.theme === "dark" ? "light" : "dark";
           document.body.dataset.theme = appState.theme;
           updateCharts();
-          renderAll();
+          scheduleIconRefresh();
         });
 
         byId("activeToggle").addEventListener("click", () => {
           appState.syncActive = !appState.syncActive;
-          renderOverviewControls();
-          renderKpis();
-          if (window.lucide && typeof window.lucide.createIcons === "function") {
-            window.lucide.createIcons();
-          }
+          renderOverviewState();
         });
 
         byId("mappingObjectFilter").addEventListener("change", (event) => {
           appState.mappingFilter = event.target.value;
           renderMappingTable();
-          if (window.lucide && typeof window.lucide.createIcons === "function") {
-            window.lucide.createIcons();
-          }
+          scheduleIconRefresh();
         });
 
         byId("addMappingRow").addEventListener("click", () => {
@@ -2593,9 +2630,7 @@
             rule: "Fill if Empty"
           });
           renderMappingTable();
-          if (window.lucide && typeof window.lucide.createIcons === "function") {
-            window.lucide.createIcons();
-          }
+          scheduleIconRefresh();
         });
 
         byId("saveMappings").addEventListener("click", () => {
@@ -2606,7 +2641,8 @@
 
         byId("resolveAllDiffs").addEventListener("click", () => {
           resolveAllDiffs();
-          renderAll();
+          renderRecordDiff();
+          renderLogState();
           showToast("All visible diff records resolved.");
         });
 
@@ -2620,9 +2656,7 @@
         byId("dedupKeySelect").addEventListener("change", (event) => {
           appState.dedupKey = event.target.value;
           renderDedup();
-          if (window.lucide && typeof window.lucide.createIcons === "function") {
-            window.lucide.createIcons();
-          }
+          scheduleIconRefresh();
         });
 
         byId("exportLogCsv").addEventListener("click", () => {
@@ -2633,7 +2667,7 @@
 
         byId("clearLog").addEventListener("click", () => {
           syncLogs.splice(0, syncLogs.length);
-          renderAll();
+          renderLogState();
           showToast("Sync log cleared.");
         });
 
@@ -2673,9 +2707,8 @@
             };
           }
           renderSettings();
-          if (window.lucide && typeof window.lucide.createIcons === "function") {
-            window.lucide.createIcons();
-          }
+          renderWebhookOutput();
+          scheduleIconRefresh();
           showToast(appState.liveMode ? "Live mode enabled." : "Demo mode restored.");
         });
 
@@ -2685,9 +2718,7 @@
           appState.modalOpen = true;
           renderSettings();
           updateModalState();
-          if (window.lucide && typeof window.lucide.createIcons === "function") {
-            window.lucide.createIcons();
-          }
+          scheduleIconRefresh();
         }
 
         function closeCredentialModal() {
@@ -2721,7 +2752,6 @@
 
       function init() {
         seedSelects();
-        renderAll();
         initCharts();
         renderAll();
         bindEvents();
